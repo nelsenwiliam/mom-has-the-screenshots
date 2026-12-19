@@ -6,16 +6,30 @@ to /output/entry.txt, creating the output directory if needed.
 
 import os
 
-MESSAGE = (
+LINE = (
     "I'm adding Mom. She has the screenshots, she's typing, "
     "and nobody here is her favorite."
 )
 
 
+def _output_dir() -> str:
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    candidates = [env_dir, "/output", "out"] if env_dir else ["/output", "out"]
+    for candidate in candidates:
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            return candidate
+        except OSError:
+            continue
+    return "out"
+
+
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(MESSAGE)
+    if not 1 <= len(LINE) <= 280:
+        raise ValueError("LINE must be 1-280 characters")
+    out_dir = _output_dir()
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(LINE)
 
 
 if __name__ == "__main__":
